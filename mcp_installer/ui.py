@@ -173,7 +173,6 @@ class MCPManagerApp(tk.Tk):
         main.pack(side="left", fill="both", expand=True)
         main.columnconfigure(0, weight=1)
         main.rowconfigure(1, weight=1)
-        main.rowconfigure(2, minsize=250)
 
         top = tk.Frame(main, bg=COLORS["bg"])
         top.grid(row=0, column=0, sticky="ew", padx=24, pady=(22, 12))
@@ -181,12 +180,14 @@ class MCPManagerApp(tk.Tk):
         self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=(FONT_UI, 10))
         self.count_label.pack(side="left", padx=14)
 
-        self.scroll = ScrollFrame(main, bg=COLORS["bg"])
-        self.scroll.grid(row=1, column=0, sticky="nsew", padx=24, pady=(0, 10))
+        self.paned = tk.PanedWindow(main, orient="vertical", bg=COLORS["bg"], sashwidth=8, sashrelief="flat", bd=0, showhandle=True, handlepad=0, handlesize=42)
+        self.paned.grid(row=1, column=0, sticky="nsew", padx=24, pady=(0, 20))
 
-        log_panel = tk.Frame(main, bg=COLORS["panel"], height=240)
-        log_panel.grid(row=2, column=0, sticky="ew", padx=24, pady=(0, 20))
-        log_panel.pack_propagate(False)
+        list_pane = tk.Frame(self.paned, bg=COLORS["bg"])
+        self.scroll = ScrollFrame(list_pane, bg=COLORS["bg"])
+        self.scroll.pack(fill="both", expand=True)
+
+        log_panel = tk.Frame(self.paned, bg=COLORS["panel"], height=260)
         tk.Label(log_panel, text="运行日志", fg=COLORS["text"], bg=COLORS["panel"], font=(FONT_UI, 11, "bold")).pack(anchor="w", padx=16, pady=(12, 0))
         log_body = tk.Frame(log_panel, bg="#090f1a")
         log_body.pack(fill="both", expand=True, padx=14, pady=10)
@@ -195,6 +196,18 @@ class MCPManagerApp(tk.Tk):
         self.log_text.configure(yscrollcommand=self.log_scrollbar.set)
         self.log_text.pack(side="left", fill="both", expand=True)
         self.log_scrollbar.pack(side="right", fill="y")
+
+        self.paned.add(list_pane, minsize=260, stretch="always")
+        self.paned.add(log_panel, minsize=150, stretch="never")
+        self.after(100, self._set_initial_log_height)
+
+    def _set_initial_log_height(self) -> None:
+        try:
+            height = self.paned.winfo_height()
+            if height > 0:
+                self.paned.sash_place(0, 0, max(280, height - 260))
+        except tk.TclError:
+            pass
 
     def _section_label(self, parent: tk.Widget, text: str) -> None:
         tk.Label(parent, text=text, fg=COLORS["faint"], bg=COLORS["panel"], font=(FONT_UI, 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
