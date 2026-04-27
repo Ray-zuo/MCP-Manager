@@ -10,3 +10,4 @@ dist/
 .env
 .mcp.json
 tmp-pyi/
+.playwright-mcp/
