@@ -79,13 +79,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def print_servers(servers: list[ServerSpec]) -> None:
-    print("Available MCP servers:")
+    print("可用 MCP 服务:")
     for server in servers:
         tags = ", ".join(server.tags)
-        print(f"  {server.id:20} {server.name:22} {server.transport:6} {tags}")
+        stars = "★" * server.recommendation + "☆" * (5 - server.recommendation)
+        print(f"  {server.id:20} {server.name:24} {server.transport:6} 推荐 {stars}  {tags}")
         print(f"  {'':20} {server.description}")
         if server.notes:
-            print(f"  {'':20} Note: {server.notes}")
+            print(f"  {'':20} 备注: {server.notes}")
 
 
 def parse_values(items: list[str]) -> dict[str, str]:

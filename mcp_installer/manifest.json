@@ -3,108 +3,198 @@
   "servers": [
     {
       "id": "filesystem",
-      "name": "Filesystem",
-      "description": "Allow the client to read and write selected local folders.",
+      "name": "Filesystem 本地文件",
+      "description": "让 AI 读取和写入你指定的本地文件夹，适合整理资料、修改文档、批量处理项目文件。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-filesystem", "${MCP_FS_ROOT}"],
       "env": {},
       "requires": ["node"],
-      "tags": ["official", "local"],
-      "notes": "Set MCP_FS_ROOT to a folder that the MCP server may access."
+      "tags": ["官方", "本地文件"],
+      "recommendation": 5,
+      "notes": "请选择一个允许 AI 访问的文件夹，建议从项目目录或文档目录开始。"
     },
     {
       "id": "memory",
-      "name": "Memory",
-      "description": "A local knowledge graph memory server.",
+      "name": "Memory 记忆",
+      "description": "为 AI 提供本地长期记忆和知识图谱能力，适合保存偏好、项目背景和反复使用的信息。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-memory"],
       "env": {},
       "requires": ["node"],
-      "tags": ["official", "local"]
+      "tags": ["官方", "效率"],
+      "recommendation": 5
     },
     {
       "id": "sequential-thinking",
-      "name": "Sequential Thinking",
-      "description": "Structured step-by-step reasoning tools.",
+      "name": "Sequential Thinking 思考链",
+      "description": "提供结构化分步思考工具，适合复杂任务拆解、方案比较和调试推理过程。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
       "env": {},
       "requires": ["node"],
-      "tags": ["official", "reasoning"]
+      "tags": ["官方", "推理"],
+      "recommendation": 4
     },
     {
       "id": "playwright",
-      "name": "Playwright",
-      "description": "Browser automation through Playwright MCP.",
+      "name": "Playwright 浏览器控制",
+      "description": "让 AI 控制浏览器进行点击、输入、截图、页面测试和自动化操作，是最常用的网页控制类 MCP 之一。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"],
       "env": {},
       "requires": ["node"],
-      "tags": ["browser", "automation"]
+      "tags": ["浏览器控制", "自动化"],
+      "recommendation": 5
+    },
+    {
+      "id": "chrome-devtools",
+      "name": "Chrome DevTools 浏览器调试",
+      "description": "让 AI 连接 Chrome DevTools，检查页面 DOM、网络、性能和控制浏览器，适合前端调试和网页自动化。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest", "--no-usage-statistics"],
+      "env": {},
+      "requires": ["node", "chrome"],
+      "tags": ["浏览器控制", "调试"],
+      "recommendation": 5,
+      "notes": "需要安装 Google Chrome。已默认关闭 usage statistics 参数。"
+    },
+    {
+      "id": "puppeteer",
+      "name": "Puppeteer 浏览器控制",
+      "description": "基于 Chrome/Chromium 的浏览器自动化工具，适合网页抓取、截图、表单操作和自动化测试。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["浏览器控制", "官方"],
+      "recommendation": 4
     },
     {
       "id": "context7",
-      "name": "Context7",
-      "description": "Fresh library documentation and code examples for coding agents.",
+      "name": "Context7 最新文档",
+      "description": "为 AI 提供最新库文档和代码示例，适合写代码时查询框架、SDK 和 API 用法。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@upstash/context7-mcp@latest"],
       "env": {},
       "requires": ["node"],
-      "tags": ["docs", "coding"]
+      "tags": ["文档", "编程"],
+      "recommendation": 5
     },
     {
       "id": "github",
       "name": "GitHub",
-      "description": "GitHub's remote MCP endpoint for repository and issue workflows.",
+      "description": "连接 GitHub 仓库、Issue、PR 和代码工作流，适合项目维护、代码审查和自动化研发。",
       "transport": "http",
       "url": "https://api.githubcopilot.com/mcp/",
       "bearer_token_env_var": "GITHUB_PAT",
       "headers": {},
       "requires": [],
-      "tags": ["remote", "code"],
-      "notes": "Codex can read bearer tokens from GITHUB_PAT; hosted clients may also use OAuth/login flows."
+      "tags": ["代码", "远程"],
+      "recommendation": 5,
+      "notes": "Codex 可从 GITHUB_PAT 读取令牌；部分客户端也可通过 OAuth/login 授权。"
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "description": "连接 GitLab 项目、Issue、Merge Request 和仓库操作，适合使用 GitLab 的研发团队。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gitlab"],
+      "env": {
+        "GITLAB_PERSONAL_ACCESS_TOKEN": "${GITLAB_PERSONAL_ACCESS_TOKEN}"
+      },
+      "requires": ["node"],
+      "tags": ["代码", "官方"],
+      "recommendation": 4,
+      "notes": "请填写具备最小权限的 GitLab Personal Access Token。"
     },
     {
       "id": "notion",
       "name": "Notion",
-      "description": "Notion's hosted MCP endpoint.",
+      "description": "连接 Notion 工作区，用于查询、整理和生成文档、知识库与任务页面。",
       "transport": "http",
       "url": "https://mcp.notion.com/mcp",
       "headers": {},
       "requires": [],
-      "tags": ["remote", "docs"]
+      "tags": ["文档", "远程"],
+      "recommendation": 4
     },
     {
       "id": "sentry",
       "name": "Sentry",
-      "description": "Sentry's hosted MCP endpoint for errors, traces, and projects.",
+      "description": "连接 Sentry 错误、Trace 和项目数据，适合排查线上异常和分析应用稳定性。",
       "transport": "http",
       "url": "https://mcp.sentry.dev/mcp",
       "headers": {},
       "requires": [],
-      "tags": ["remote", "observability"]
+      "tags": ["运维", "监控"],
+      "recommendation": 4
     },
     {
       "id": "dbhub",
-      "name": "DBHub",
-      "description": "Database access MCP server from Bytebase.",
+      "name": "DBHub 数据库",
+      "description": "通过 DSN 连接数据库，让 AI 查询结构、分析数据和辅助生成 SQL。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@bytebase/dbhub", "--dsn", "${DATABASE_URL}"],
       "env": {},
       "requires": ["node"],
-      "tags": ["database"],
-      "notes": "Set DATABASE_URL to the database DSN you want the client to use."
+      "tags": ["数据库"],
+      "recommendation": 4,
+      "notes": "建议使用只读账号或最小权限数据库连接。"
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres",
+      "description": "专用于 PostgreSQL 的数据库 MCP，适合读取表结构、查询数据和辅助 SQL 分析。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${POSTGRES_CONNECTION_STRING}"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["数据库", "官方"],
+      "recommendation": 4,
+      "notes": "请使用只读或最小权限连接串。"
+    },
+    {
+      "id": "excel",
+      "name": "Excel 表格",
+      "description": "读取和写入 Excel 工作簿数据，适合表格整理、数据清洗、批量生成报表和办公自动化。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@negokaz/excel-mcp-server"],
+      "env": {
+        "EXCEL_MCP_PAGING_CELLS_LIMIT": "4000"
+      },
+      "requires": ["node"],
+      "tags": ["Office", "Excel"],
+      "recommendation": 5,
+      "notes": "适合处理 .xlsx 文件；大表格默认分页限制为 4000 cells。"
+    },
+    {
+      "id": "ppt-generator",
+      "name": "PPT 生成",
+      "description": "根据大纲和模板生成 PowerPoint/PPT 文件，适合快速制作汇报、方案和课程演示稿。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@8btc/ppt-generator-mcp"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["Office", "PPT"],
+      "recommendation": 4,
+      "notes": "该包目前为 beta 版本，建议先在测试项目中验证生成效果。"
     },
     {
       "id": "airtable",
       "name": "Airtable",
-      "description": "Airtable base and record access through MCP.",
+      "description": "连接 Airtable 表格和记录，适合轻量数据库、内容排期、客户资料和运营数据管理。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "airtable-mcp-server"],
@@ -112,13 +202,14 @@
         "AIRTABLE_API_KEY": "${AIRTABLE_API_KEY}"
       },
       "requires": ["node"],
-      "tags": ["remote", "data"],
-      "notes": "Set AIRTABLE_API_KEY to a personal access token."
+      "tags": ["数据", "远程"],
+      "recommendation": 3,
+      "notes": "请填写 Airtable Personal Access Token。"
     },
     {
       "id": "brave-search",
-      "name": "Brave Search",
-      "description": "Web search tools powered by the Brave Search API.",
+      "name": "Brave Search 搜索",
+      "description": "使用 Brave Search API 进行网页搜索，适合实时资料检索、竞品调研和信息补全。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-brave-search"],
@@ -126,25 +217,44 @@
         "BRAVE_API_KEY": "${BRAVE_API_KEY}"
       },
       "requires": ["node"],
-      "tags": ["search", "official"],
-      "notes": "Set BRAVE_API_KEY from Brave Search API."
+      "tags": ["搜索", "官方"],
+      "recommendation": 4,
+      "notes": "需要 Brave Search API Key。"
     },
     {
-      "id": "postgres",
-      "name": "Postgres",
-      "description": "Read-only PostgreSQL database exploration.",
+      "id": "tavily",
+      "name": "Tavily 搜索研究",
+      "description": "面向 AI 的搜索和研究工具，适合资料收集、主题研究和生成带来源的内容。",
       "transport": "stdio",
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-postgres", "${POSTGRES_CONNECTION_STRING}"],
-      "env": {},
+      "args": ["-y", "tavily-mcp"],
+      "env": {
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+      },
       "requires": ["node"],
-      "tags": ["database", "official"],
-      "notes": "Use a least-privilege connection string."
+      "tags": ["搜索", "研究"],
+      "recommendation": 4,
+      "notes": "需要 Tavily API Key。"
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl 网页抓取",
+      "description": "抓取、爬取和结构化提取网页内容，适合把网站资料变成 AI 可处理的上下文。",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"],
+      "env": {
+        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
+      },
+      "requires": ["node"],
+      "tags": ["网页", "抓取"],
+      "recommendation": 4,
+      "notes": "需要 Firecrawl API Key。"
     },
     {
       "id": "slack",
       "name": "Slack",
-      "description": "Search and interact with Slack workspaces.",
+      "description": "连接 Slack 工作区，适合搜索团队消息、整理沟通上下文和自动化团队协作。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-slack"],
@@ -153,66 +263,14 @@
         "SLACK_TEAM_ID": "${SLACK_TEAM_ID}"
       },
       "requires": ["node"],
-      "tags": ["team", "official"],
-      "notes": "Create a Slack app token and provide the workspace team id."
-    },
-    {
-      "id": "gitlab",
-      "name": "GitLab",
-      "description": "GitLab projects, issues, merge requests, and repository workflows.",
-      "transport": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-gitlab"],
-      "env": {
-        "GITLAB_PERSONAL_ACCESS_TOKEN": "${GITLAB_PERSONAL_ACCESS_TOKEN}"
-      },
-      "requires": ["node"],
-      "tags": ["code", "official"],
-      "notes": "Set GITLAB_PERSONAL_ACCESS_TOKEN to a scoped personal access token."
-    },
-    {
-      "id": "puppeteer",
-      "name": "Puppeteer",
-      "description": "Browser automation and page inspection through Puppeteer.",
-      "transport": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
-      "env": {},
-      "requires": ["node"],
-      "tags": ["browser", "official"]
-    },
-    {
-      "id": "firecrawl",
-      "name": "Firecrawl",
-      "description": "Crawl, scrape, and extract web pages for agent workflows.",
-      "transport": "stdio",
-      "command": "npx",
-      "args": ["-y", "firecrawl-mcp"],
-      "env": {
-        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
-      },
-      "requires": ["node"],
-      "tags": ["web", "scraping"],
-      "notes": "Set FIRECRAWL_API_KEY from your Firecrawl account."
-    },
-    {
-      "id": "tavily",
-      "name": "Tavily",
-      "description": "AI-focused web search and research tools.",
-      "transport": "stdio",
-      "command": "npx",
-      "args": ["-y", "tavily-mcp"],
-      "env": {
-        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
-      },
-      "requires": ["node"],
-      "tags": ["search", "research"],
-      "notes": "Set TAVILY_API_KEY from your Tavily account."
+      "tags": ["团队协作", "官方"],
+      "recommendation": 3,
+      "notes": "需要 Slack Bot Token 和 Team ID。"
     },
     {
       "id": "magic",
-      "name": "21st.dev Magic",
-      "description": "Generate polished UI components through the 21st.dev Magic MCP server.",
+      "name": "21st.dev Magic UI",
+      "description": "辅助生成更精致的前端 UI 组件，适合快速搭建页面、组件和交互原型。",
       "transport": "stdio",
       "command": "npx",
       "args": ["-y", "@21st-dev/magic"],
@@ -220,8 +278,9 @@
         "TWENTY_FIRST_API_KEY": "${TWENTY_FIRST_API_KEY}"
       },
       "requires": ["node"],
-      "tags": ["frontend", "ui"],
-      "notes": "Set TWENTY_FIRST_API_KEY from 21st.dev."
+      "tags": ["前端", "UI"],
+      "recommendation": 3,
+      "notes": "需要 21st.dev API Key。"
     }
   ]
 }

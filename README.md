@@ -4,10 +4,10 @@ Windows 上的 MCP 图形化安装和管理工具。用户下载 Release 里的 
 
 ## 功能
 
-- 图形界面管理 MCP：搜索、勾选、填写 API Key/路径/连接串、安装、移除、查看状态。
+- 图形界面管理 MCP：搜索、勾选、查看中文简介和推荐指数、填写 API Key/路径/连接串、安装、移除、查看状态。
 - 支持 Codex CLI 和 Claude Code，可选择 `both`、`codex`、`claude`。
 - 自动适配配置方式：优先调用 `codex mcp` / `claude mcp` 官方命令，缺失时在可安全处理的位置直接写配置。
-- 内置热门 MCP 清单：Filesystem、Memory、Sequential Thinking、Playwright、Puppeteer、Context7、GitHub、GitLab、Notion、Sentry、DBHub、Postgres、Airtable、Slack、Brave Search、Tavily、Firecrawl、21st.dev Magic。
+- 内置热门 MCP 清单：Filesystem、Memory、Sequential Thinking、Playwright、Chrome DevTools、Puppeteer、Context7、GitHub、GitLab、Notion、Sentry、DBHub、Postgres、Excel、PPT Generator、Airtable、Slack、Brave Search、Tavily、Firecrawl、21st.dev Magic。
 - 支持 Windows 常见 PowerShell 执行策略限制：内部优先调用 `.cmd` / `.exe`，避免被 `.ps1` 拦截。
 - 可检查基础依赖：`doctor` 会检查 Windows、Node.js、npx、Codex CLI、Claude Code。
 - MIT 协议。

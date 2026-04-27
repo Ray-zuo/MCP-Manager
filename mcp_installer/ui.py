@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from . import __version__
-from .adapters import AdapterError, remove_claude, remove_codex
+from .adapters import remove_claude, remove_codex
 from .cli import install_for_clients, resolve_server, status_command
 from .doctor import print_doctor
 from .manifest import ServerSpec, load_manifest
@@ -80,7 +80,7 @@ class MCPManagerApp(tk.Tk):
         self._configure_styles()
         self._build_layout()
         self.render_cards()
-        self.log("MCP Manager is ready. Select servers, fill required values, then click Install.")
+        self.log("MCP Manager 已就绪。请选择 MCP，填写必要参数，然后点击安装。")
 
     def _configure_styles(self) -> None:
         style = ttk.Style(self)
@@ -96,43 +96,43 @@ class MCPManagerApp(tk.Tk):
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        tk.Label(sidebar, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=("Segoe UI", 22, "bold")).pack(anchor="w", padx=22, pady=(24, 2))
-        tk.Label(sidebar, text="Codex / Claude MCP control panel", fg=COLORS["muted"], bg=COLORS["panel"], font=("Segoe UI", 9)).pack(anchor="w", padx=24, pady=(0, 22))
+        tk.Label(sidebar, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 22, "bold")).pack(anchor="w", padx=22, pady=(24, 2))
+        tk.Label(sidebar, text="Codex / Claude MCP 管理面板", fg=COLORS["muted"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 9)).pack(anchor="w", padx=24, pady=(0, 22))
 
-        self._section_label(sidebar, "Target client")
-        self._radio(sidebar, "Both", self.client_var, "both")
+        self._section_label(sidebar, "目标客户端")
+        self._radio(sidebar, "全部", self.client_var, "both")
         self._radio(sidebar, "Codex", self.client_var, "codex")
         self._radio(sidebar, "Claude Code", self.client_var, "claude")
 
-        self._section_label(sidebar, "Claude scope")
+        self._section_label(sidebar, "Claude 配置范围")
         scope_box = ttk.Combobox(sidebar, textvariable=self.scope_var, values=["user", "local", "project"], state="readonly")
         scope_box.pack(fill="x", padx=22, pady=(0, 12))
 
-        self._section_label(sidebar, "Project directory")
+        self._section_label(sidebar, "项目目录")
         project_row = tk.Frame(sidebar, bg=COLORS["panel"])
         project_row.pack(fill="x", padx=22, pady=(0, 16))
         self._entry(project_row, self.project_dir_var).pack(side="left", fill="x", expand=True)
         self._button(project_row, "...", self.choose_project_dir, width=4).pack(side="left", padx=(8, 0))
 
-        self._section_label(sidebar, "Search")
+        self._section_label(sidebar, "搜索 MCP")
         self._entry(sidebar, self.search_var).pack(fill="x", padx=22, pady=(0, 18))
 
-        self._button(sidebar, "Install selected", self.install_selected, accent=True).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "Remove selected", self.remove_selected, danger=True).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "Check environment", self.run_doctor).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "Show configured MCP", self.show_status).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "Select essentials", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
-        self._button(sidebar, "Clear selection", self.clear_selection).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "安装选中的 MCP", self.install_selected, accent=True).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "移除选中的 MCP", self.remove_selected, danger=True).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "检查运行环境", self.run_doctor).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "查看已配置 MCP", self.show_status).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "选择推荐基础套装", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
+        self._button(sidebar, "清空选择", self.clear_selection).pack(fill="x", padx=22, pady=(0, 10))
 
-        tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=("Segoe UI", 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
+        tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
 
         main = tk.Frame(root, bg=COLORS["bg"])
         main.pack(side="left", fill="both", expand=True)
 
         top = tk.Frame(main, bg=COLORS["bg"])
         top.pack(fill="x", padx=24, pady=(22, 12))
-        tk.Label(top, text="MCP Library", fg=COLORS["text"], bg=COLORS["bg"], font=("Segoe UI", 20, "bold")).pack(side="left")
-        self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=("Segoe UI", 10))
+        tk.Label(top, text="MCP 应用库", fg=COLORS["text"], bg=COLORS["bg"], font=("Microsoft YaHei UI", 20, "bold")).pack(side="left")
+        self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=("Microsoft YaHei UI", 10))
         self.count_label.pack(side="left", padx=14)
 
         self.scroll = ScrollFrame(main, bg=COLORS["bg"])
@@ -141,12 +141,12 @@ class MCPManagerApp(tk.Tk):
         log_panel = tk.Frame(main, bg=COLORS["panel"], height=150)
         log_panel.pack(fill="x", padx=24, pady=(0, 20))
         log_panel.pack_propagate(False)
-        tk.Label(log_panel, text="Activity", fg=COLORS["text"], bg=COLORS["panel"], font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=14, pady=(10, 0))
+        tk.Label(log_panel, text="运行日志", fg=COLORS["text"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 11, "bold")).pack(anchor="w", padx=14, pady=(10, 0))
         self.log_text = tk.Text(log_panel, bg="#0c0e12", fg=COLORS["muted"], insertbackground=COLORS["text"], relief="flat", height=5, font=("Cascadia Mono", 9), wrap="word")
         self.log_text.pack(fill="both", expand=True, padx=14, pady=10)
 
     def _section_label(self, parent: tk.Widget, text: str) -> None:
-        tk.Label(parent, text=text.upper(), fg=COLORS["faint"], bg=COLORS["panel"], font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
+        tk.Label(parent, text=text, fg=COLORS["faint"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
 
     def _radio(self, parent: tk.Widget, text: str, variable: tk.StringVar, value: str) -> None:
         tk.Radiobutton(
@@ -159,12 +159,12 @@ class MCPManagerApp(tk.Tk):
             selectcolor=COLORS["panel_2"],
             activeforeground=COLORS["text"],
             activebackground=COLORS["panel"],
-            font=("Segoe UI", 10),
+            font=("Microsoft YaHei UI", 10),
             anchor="w",
         ).pack(fill="x", padx=22, pady=2)
 
     def _entry(self, parent: tk.Widget, variable: tk.StringVar, show: str | None = None) -> tk.Entry:
-        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=("Segoe UI", 10))
+        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=("Microsoft YaHei UI", 10))
 
     def _button(self, parent: tk.Widget, text: str, command: object, accent: bool = False, danger: bool = False, width: int | None = None) -> tk.Button:
         color = COLORS["accent"] if accent else COLORS["danger"] if danger else COLORS["panel_2"]
@@ -178,7 +178,7 @@ class MCPManagerApp(tk.Tk):
             activebackground=color,
             activeforeground="white",
             relief="flat",
-            font=("Segoe UI", 10, "bold" if accent else "normal"),
+            font=("Microsoft YaHei UI", 10, "bold" if accent else "normal"),
             padx=10,
             pady=8,
             cursor="hand2",
@@ -195,7 +195,7 @@ class MCPManagerApp(tk.Tk):
                 continue
             self._server_card(server).pack(fill="x", pady=8)
             shown += 1
-        self.count_label.config(text=f"{shown} shown / {len(self.servers)} total")
+        self.count_label.config(text=f"显示 {shown} / 共 {len(self.servers)} 个")
 
     def _server_card(self, server: ServerSpec) -> tk.Frame:
         card = tk.Frame(self.scroll.inner, bg=COLORS["card"], highlightthickness=1, highlightbackground=COLORS["line"])
@@ -213,14 +213,14 @@ class MCPManagerApp(tk.Tk):
         )
         check.grid(row=0, column=0, rowspan=4, sticky="nw", padx=(12, 8), pady=16)
 
-        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=("Segoe UI", 13, "bold"))
+        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=("Microsoft YaHei UI", 13, "bold"))
         title.grid(row=0, column=1, sticky="w", pady=(14, 0))
-        badge_text = f"{server.transport.upper()}  |  {' / '.join(server.tags)}"
-        tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=("Segoe UI", 8, "bold")).grid(row=0, column=2, sticky="e", padx=16, pady=(16, 0))
-        tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=("Segoe UI", 10), wraplength=700, justify="left").grid(row=1, column=1, columnspan=2, sticky="ew", pady=(4, 4), padx=(0, 16))
+        badge_text = f"推荐 {self._stars(server.recommendation)}  |  {server.transport.upper()}  |  {' / '.join(server.tags)}"
+        tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=("Microsoft YaHei UI", 8, "bold")).grid(row=0, column=2, sticky="e", padx=16, pady=(16, 0))
+        tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=("Microsoft YaHei UI", 10), wraplength=700, justify="left").grid(row=1, column=1, columnspan=2, sticky="ew", pady=(4, 4), padx=(0, 16))
 
         if server.notes:
-            tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=("Segoe UI", 9), wraplength=720, justify="left").grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 16))
+            tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=("Microsoft YaHei UI", 9), wraplength=720, justify="left").grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 16))
 
         placeholders = server.placeholders()
         if placeholders:
@@ -229,12 +229,16 @@ class MCPManagerApp(tk.Tk):
             fields.columnconfigure(1, weight=1)
             for idx, name in enumerate(placeholders):
                 self.placeholder_vars[server.id].setdefault(name, tk.StringVar(value=self._default_value(name)))
-                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=("Segoe UI", 8, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
+                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=("Microsoft YaHei UI", 8, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
                 show = "*" if "KEY" in name or "TOKEN" in name else None
                 self._entry(fields, self.placeholder_vars[server.id][name], show=show).grid(row=idx, column=1, sticky="ew", pady=3)
         else:
             tk.Frame(card, bg=COLORS["card"], height=12).grid(row=3, column=1, sticky="ew")
         return card
+
+    def _stars(self, value: int) -> str:
+        value = max(1, min(5, value))
+        return "★" * value + "☆" * (5 - value)
 
     def _default_value(self, name: str) -> str:
         if os.environ.get(name):
@@ -249,7 +253,7 @@ class MCPManagerApp(tk.Tk):
             self.project_dir_var.set(selected)
 
     def select_essentials(self) -> None:
-        essentials = {"memory", "filesystem", "context7", "playwright", "sequential-thinking"}
+        essentials = {"memory", "filesystem", "context7", "playwright", "chrome-devtools", "excel", "sequential-thinking"}
         for server_id, var in self.selected.items():
             var.set(server_id in essentials)
 
@@ -265,14 +269,14 @@ class MCPManagerApp(tk.Tk):
         for name in server.placeholders():
             value = self.placeholder_vars.get(server.id, {}).get(name, tk.StringVar()).get().strip()
             if not value:
-                raise ValueError(f"{server.name} requires {name}.")
+                raise ValueError(f"{server.name} 需要填写 {name}。")
             values[name] = value
         return values
 
     def install_selected(self) -> None:
         servers = self.selected_servers()
         if not servers:
-            messagebox.showinfo("MCP Manager", "Select at least one MCP server.")
+            messagebox.showinfo("MCP Manager", "请至少选择一个 MCP。")
             return
 
         def task() -> int:
@@ -289,38 +293,38 @@ class MCPManagerApp(tk.Tk):
                 )
             return status
 
-        self.run_task("Installing selected MCP servers...", task)
+        self.run_task("正在安装选中的 MCP...", task)
 
     def remove_selected(self) -> None:
         servers = self.selected_servers()
         if not servers:
-            messagebox.showinfo("MCP Manager", "Select at least one MCP server.")
+            messagebox.showinfo("MCP Manager", "请至少选择一个 MCP。")
             return
-        if not messagebox.askyesno("Remove MCP", "Remove selected MCP servers from the chosen client(s)?"):
+        if not messagebox.askyesno("移除 MCP", "确定从所选客户端中移除这些 MCP 吗？"):
             return
 
         def task() -> int:
             status = 0
             for server in servers:
                 if self.client_var.get() in ("codex", "both"):
-                    print(f"\nRemoving {server.id} from Codex...")
+                    print(f"\n正在从 Codex 移除 {server.id}...")
                     status |= remove_codex(server.id, use_cli=True, dry_run=False)
                 if self.client_var.get() in ("claude", "both"):
-                    print(f"\nRemoving {server.id} from Claude Code ({self.scope_var.get()})...")
+                    print(f"\n正在从 Claude Code ({self.scope_var.get()}) 移除 {server.id}...")
                     status |= remove_claude(server.id, scope=self.scope_var.get(), project_dir=Path(self.project_dir_var.get()), use_cli=True, dry_run=False)
             return status
 
-        self.run_task("Removing selected MCP servers...", task)
+        self.run_task("正在移除选中的 MCP...", task)
 
     def run_doctor(self) -> None:
-        self.run_task("Checking environment...", lambda: print_doctor(fix=False, dry_run=False))
+        self.run_task("正在检查运行环境...", lambda: print_doctor(fix=False, dry_run=False))
 
     def show_status(self) -> None:
-        self.run_task("Reading configured MCP servers...", lambda: status_command(self.client_var.get(), dry_run=False))
+        self.run_task("正在读取已配置 MCP...", lambda: status_command(self.client_var.get(), dry_run=False))
 
     def run_task(self, title: str, func: object) -> None:
         if self.busy:
-            messagebox.showinfo("MCP Manager", "A task is already running.")
+            messagebox.showinfo("MCP Manager", "已有任务正在运行，请稍候。")
             return
         self.busy = True
         self.log(title)
@@ -343,9 +347,9 @@ class MCPManagerApp(tk.Tk):
         self.busy = False
         if output:
             self.log(output)
-        self.log("Done." if code == 0 else f"Finished with code {code}.")
+        self.log("完成。" if code == 0 else f"执行结束，退出码 {code}。")
         if code != 0:
-            messagebox.showwarning("MCP Manager", "Task finished with errors. See Activity for details.")
+            messagebox.showwarning("MCP Manager", "任务执行时遇到错误，请查看运行日志。")
 
     def log(self, text: str) -> None:
         self.log_text.configure(state="normal")
@@ -360,5 +364,5 @@ def run_app() -> int:
         app.mainloop()
         return 0
     except tk.TclError as exc:
-        print(f"Unable to start GUI: {exc}")
+        print(f"无法启动图形界面: {exc}")
         return 1

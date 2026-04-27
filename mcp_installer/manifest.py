@@ -24,6 +24,7 @@ class ServerSpec:
     bearer_token_env_var: str | None = None
     requires: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
+    recommendation: int = 3
     notes: str | None = None
 
     @classmethod
@@ -41,6 +42,7 @@ class ServerSpec:
             bearer_token_env_var=data.get("bearer_token_env_var"),
             requires=list(data.get("requires", [])),
             tags=list(data.get("tags", [])),
+            recommendation=int(data.get("recommendation", 3)),
             notes=data.get("notes"),
         )
 
@@ -67,6 +69,7 @@ class ServerSpec:
             bearer_token_env_var=self.bearer_token_env_var,
             requires=self.requires,
             tags=self.tags,
+            recommendation=self.recommendation,
             notes=self.notes,
         )
 
