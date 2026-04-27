@@ -2,8 +2,8 @@
 setlocal
 
 set "ROOT=%~dp0"
-set "LOCAL_EXE=%ROOT%mcp-installer.exe"
-set "DIST_EXE=%ROOT%dist\mcp-installer.exe"
+set "LOCAL_EXE=%ROOT%mcp-manager.exe"
+set "DIST_EXE=%ROOT%dist\mcp-manager.exe"
 
 if exist "%LOCAL_EXE%" (
   set "APP=%LOCAL_EXE%"
@@ -17,7 +17,7 @@ if exist "%DIST_EXE%" (
 
 where python >nul 2>nul
 if errorlevel 1 (
-  echo Could not find mcp-installer.exe or Python.
+  echo Could not find mcp-manager.exe or Python.
   echo Download the Release exe, or install Python 3.11+ to run from source.
   pause
   exit /b 1
@@ -44,7 +44,7 @@ set "EXIT_CODE=%ERRORLEVEL%"
 :end
 if not "%EXIT_CODE%"=="0" (
   echo.
-  echo mcp-installer exited with code %EXIT_CODE%.
+  echo mcp-manager exited with code %EXIT_CODE%.
 )
 echo.
 pause

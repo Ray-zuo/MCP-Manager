@@ -1,6 +1,6 @@
-# MCP Installer
+# MCP Manager
 
-Windows 上的 MCP 快速安装和管理工具。用户下载 Release 里的 `mcp-installer.exe` 后，可以用交互式菜单或命令行把热门 MCP 服务写入 Codex CLI 和 Claude Code 配置。
+Windows 上的 MCP 快速安装和管理工具。用户下载 Release 里的 `mcp-manager.exe` 后，可以用交互式菜单或命令行把热门 MCP 服务写入 Codex CLI 和 Claude Code 配置。
 
 ## 功能
 
@@ -16,50 +16,50 @@ Windows 上的 MCP 快速安装和管理工具。用户下载 Release 里的 `mc
 双击源码目录或 Release 包里的 `start.bat`，即可进入交互式安装器。
 
 ```powershell
-mcp-installer.exe interactive
+mcp-manager.exe interactive
 ```
 
 列出内置 MCP：
 
 ```powershell
-mcp-installer.exe list
+mcp-manager.exe list
 ```
 
 给 Codex 和 Claude Code 同时安装 Memory 与 Context7：
 
 ```powershell
-mcp-installer.exe install memory context7 --client both
+mcp-manager.exe install memory context7 --client both
 ```
 
 给 Codex 安装本地文件系统 MCP：
 
 ```powershell
-mcp-installer.exe install filesystem --client codex --set MCP_FS_ROOT=C:\Users\you\Documents
+mcp-manager.exe install filesystem --client codex --set MCP_FS_ROOT=C:\Users\you\Documents
 ```
 
 给 Claude Code 的项目级配置安装 Playwright：
 
 ```powershell
-mcp-installer.exe install playwright --client claude --scope project --project-dir C:\path\to\repo
+mcp-manager.exe install playwright --client claude --scope project --project-dir C:\path\to\repo
 ```
 
 移除 MCP：
 
 ```powershell
-mcp-installer.exe remove memory --client both
+mcp-manager.exe remove memory --client both
 ```
 
 查看已配置 MCP：
 
 ```powershell
-mcp-installer.exe status --client both
+mcp-manager.exe status --client both
 ```
 
 检查环境：
 
 ```powershell
-mcp-installer.exe doctor
-mcp-installer.exe doctor --fix
+mcp-manager.exe doctor
+mcp-manager.exe doctor --fix
 ```
 
 ## 配置策略
@@ -97,12 +97,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Clean
 构建产物位于：
 
 ```text
-dist\mcp-installer.exe
+dist\mcp-manager.exe
 ```
 
 ## 发布到 GitHub
 
-1. 在 GitHub 创建一个空仓库，例如 `mcp-installer`。
+1. 在 GitHub 创建一个空仓库，例如 `mcp-manager`。
 2. 本地初始化并推送：
 
 ```powershell
@@ -110,7 +110,7 @@ git init
 git add .
 git commit -m "Initial release"
 git branch -M main
-git remote add origin https://github.com/<your-name>/mcp-installer.git
+git remote add origin https://github.com/<your-name>/mcp-manager.git
 git push -u origin main
 ```
 

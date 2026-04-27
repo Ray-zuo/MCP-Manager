@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mcp-installer"
+name = "mcp-manager"
 version = "0.1.0"
-description = "Windows CLI/EXE for installing popular MCP servers into Codex and Claude Code."
+description = "Windows CLI/EXE for installing and managing popular MCP servers in Codex and Claude Code."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
-authors = [{ name = "MCP Installer contributors" }]
+authors = [{ name = "MCP Manager contributors" }]
 keywords = ["mcp", "codex", "claude", "windows", "automation"]
 classifiers = [
   "License :: OSI Approved :: MIT License",
@@ -20,7 +20,7 @@ classifiers = [
 dependencies = []
 
 [project.scripts]
-mcp-installer = "mcp_installer.cli:main"
+mcp-manager = "mcp_installer.cli:main"
 
 [tool.setuptools.package-data]
 mcp_installer = ["manifest.json"]

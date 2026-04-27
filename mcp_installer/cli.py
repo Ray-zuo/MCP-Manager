@@ -13,7 +13,7 @@ from .utils import normalize_ids, prompt_value, resolve_windows_command, run_com
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="mcp-installer",
+        prog="mcp-manager",
         description="Install and manage MCP servers for Codex and Claude Code on Windows.",
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
@@ -175,8 +175,8 @@ def status_command(client: str, dry_run: bool) -> int:
 
 def interactive() -> int:
     servers = load_manifest()
-    print("MCP Installer for Windows")
-    print("=========================")
+    print("MCP Manager for Windows")
+    print("=======================")
     print_servers(servers)
     raw_client = input("\nClient [both/codex/claude] (default: both): ").strip().lower() or "both"
     if raw_client not in {"both", "codex", "claude"}:

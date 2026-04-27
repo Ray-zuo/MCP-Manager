@@ -11,10 +11,10 @@ if ($Clean) {
 python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt
 python -m PyInstaller `
-  --name mcp-installer `
+  --name mcp-manager `
   --onefile `
   --console `
   --collect-data mcp_installer `
   mcp_installer_launcher.py
 
-Write-Host "Built dist\mcp-installer.exe"
+Write-Host "Built dist\mcp-manager.exe"
