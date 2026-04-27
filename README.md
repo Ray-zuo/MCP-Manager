@@ -13,6 +13,8 @@ Windows 上的 MCP 快速安装和管理工具。用户下载 Release 里的 `mc
 
 ## 快速使用
 
+双击源码目录或 Release 包里的 `start.bat`，即可进入交互式安装器。
+
 ```powershell
 mcp-installer.exe interactive
 ```
