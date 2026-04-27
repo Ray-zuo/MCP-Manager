@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "servers": [
+    {
+      "id": "filesystem",
+      "name": "Filesystem",
+      "description": "Allow the client to read and write selected local folders.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${MCP_FS_ROOT}"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["official", "local"],
+      "notes": "Set MCP_FS_ROOT to a folder that the MCP server may access."
+    },
+    {
+      "id": "memory",
+      "name": "Memory",
+      "description": "A local knowledge graph memory server.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["official", "local"]
+    },
+    {
+      "id": "sequential-thinking",
+      "name": "Sequential Thinking",
+      "description": "Structured step-by-step reasoning tools.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["official", "reasoning"]
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "description": "Browser automation through Playwright MCP.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["browser", "automation"]
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "description": "Fresh library documentation and code examples for coding agents.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["docs", "coding"]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "GitHub's remote MCP endpoint for repository and issue workflows.",
+      "transport": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "bearer_token_env_var": "GITHUB_PAT",
+      "headers": {},
+      "requires": [],
+      "tags": ["remote", "code"],
+      "notes": "Codex can read bearer tokens from GITHUB_PAT; hosted clients may also use OAuth/login flows."
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "description": "Notion's hosted MCP endpoint.",
+      "transport": "http",
+      "url": "https://mcp.notion.com/mcp",
+      "headers": {},
+      "requires": [],
+      "tags": ["remote", "docs"]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "description": "Sentry's hosted MCP endpoint for errors, traces, and projects.",
+      "transport": "http",
+      "url": "https://mcp.sentry.dev/mcp",
+      "headers": {},
+      "requires": [],
+      "tags": ["remote", "observability"]
+    },
+    {
+      "id": "dbhub",
+      "name": "DBHub",
+      "description": "Database access MCP server from Bytebase.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@bytebase/dbhub", "--dsn", "${DATABASE_URL}"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["database"],
+      "notes": "Set DATABASE_URL to the database DSN you want the client to use."
+    },
+    {
+      "id": "airtable",
+      "name": "Airtable",
+      "description": "Airtable base and record access through MCP.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "airtable-mcp-server"],
+      "env": {
+        "AIRTABLE_API_KEY": "${AIRTABLE_API_KEY}"
+      },
+      "requires": ["node"],
+      "tags": ["remote", "data"],
+      "notes": "Set AIRTABLE_API_KEY to a personal access token."
+    }
+  ]
+}
