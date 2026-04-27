@@ -4,6 +4,8 @@ setlocal
 set "ROOT=%~dp0"
 set "LOCAL_EXE=%ROOT%mcp-manager.exe"
 set "DIST_EXE=%ROOT%dist\mcp-manager.exe"
+set "LOCAL_CLI=%ROOT%mcp-manager-cli.exe"
+set "DIST_CLI=%ROOT%dist\mcp-manager-cli.exe"
 
 if exist "%LOCAL_EXE%" (
   set "APP=%LOCAL_EXE%"
@@ -25,7 +27,7 @@ if errorlevel 1 (
 
 pushd "%ROOT%" >nul
 if "%~1"=="" (
-  python -m mcp_installer interactive
+  python -m mcp_installer
 ) else (
   python -m mcp_installer %*
 )
@@ -35,9 +37,15 @@ goto end
 
 :run_exe
 if "%~1"=="" (
-  "%APP%" interactive
+  "%APP%"
 ) else (
-  "%APP%" %*
+  if exist "%LOCAL_CLI%" (
+    "%LOCAL_CLI%" %*
+  ) else if exist "%DIST_CLI%" (
+    "%DIST_CLI%" %*
+  ) else (
+    "%APP%" %*
+  )
 )
 set "EXIT_CODE=%ERRORLEVEL%"
 

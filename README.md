@@ -1,65 +1,67 @@
 # MCP Manager
 
-Windows 上的 MCP 快速安装和管理工具。用户下载 Release 里的 `mcp-manager.exe` 后，可以用交互式菜单或命令行把热门 MCP 服务写入 Codex CLI 和 Claude Code 配置。
+Windows 上的 MCP 图形化安装和管理工具。用户下载 Release 里的 `mcp-manager.exe` 后，双击即可用 UI 把热门 MCP 服务写入 Codex CLI 和 Claude Code 配置。
 
 ## 功能
 
-- 支持 Codex CLI 和 Claude Code。
-- 自动选择适配方式：优先调用 `codex mcp` / `claude mcp` 官方命令，缺失时在可安全处理的位置直接写配置。
-- 内置热门 MCP 清单：Filesystem、Memory、Sequential Thinking、Playwright、Context7、GitHub、Notion、Sentry、DBHub、Airtable。
+- 图形界面管理 MCP：搜索、勾选、填写 API Key/路径/连接串、安装、移除、查看状态。
+- 支持 Codex CLI 和 Claude Code，可选择 `both`、`codex`、`claude`。
+- 自动适配配置方式：优先调用 `codex mcp` / `claude mcp` 官方命令，缺失时在可安全处理的位置直接写配置。
+- 内置热门 MCP 清单：Filesystem、Memory、Sequential Thinking、Playwright、Puppeteer、Context7、GitHub、GitLab、Notion、Sentry、DBHub、Postgres、Airtable、Slack、Brave Search、Tavily、Firecrawl、21st.dev Magic。
 - 支持 Windows 常见 PowerShell 执行策略限制：内部优先调用 `.cmd` / `.exe`，避免被 `.ps1` 拦截。
-- 可检查和修复基础依赖：`doctor --fix` 会在缺少 Node.js 时尝试通过 winget 安装 Node.js LTS。
+- 可检查基础依赖：`doctor` 会检查 Windows、Node.js、npx、Codex CLI、Claude Code。
 - MIT 协议。
 
 ## 快速使用
 
-双击源码目录或 Release 包里的 `start.bat`，即可进入交互式安装器。
+双击 `mcp-manager.exe` 或源码目录里的 `start.bat`，即可打开图形界面。
 
 ```powershell
-mcp-manager.exe interactive
+mcp-manager.exe
 ```
 
-列出内置 MCP：
+高级用户可使用 `mcp-manager-cli.exe` 或 `start.bat` 参数模式运行命令行子命令：
 
 ```powershell
-mcp-manager.exe list
+mcp-manager-cli.exe list
+.\start.bat list
 ```
 
 给 Codex 和 Claude Code 同时安装 Memory 与 Context7：
 
 ```powershell
-mcp-manager.exe install memory context7 --client both
+mcp-manager-cli.exe install memory context7 --client both
 ```
 
 给 Codex 安装本地文件系统 MCP：
 
 ```powershell
-mcp-manager.exe install filesystem --client codex --set MCP_FS_ROOT=C:\Users\you\Documents
+mcp-manager-cli.exe install filesystem --client codex --set MCP_FS_ROOT=C:\Users\you\Documents
 ```
 
 给 Claude Code 的项目级配置安装 Playwright：
 
 ```powershell
-mcp-manager.exe install playwright --client claude --scope project --project-dir C:\path\to\repo
+mcp-manager-cli.exe install playwright --client claude --scope project --project-dir C:\path\to\repo
 ```
 
 移除 MCP：
 
 ```powershell
-mcp-manager.exe remove memory --client both
+mcp-manager-cli.exe remove memory --client both
 ```
 
 查看已配置 MCP：
 
 ```powershell
-mcp-manager.exe status --client both
+mcp-manager-cli.exe status --client both
 ```
 
 检查环境：
 
 ```powershell
-mcp-manager.exe doctor
-mcp-manager.exe doctor --fix
+mcp-manager-cli.exe doctor
+mcp-manager-cli.exe doctor --fix
 ```
 
 ## 配置策略
@@ -98,6 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Clean
 
 ```text
 dist\mcp-manager.exe
+dist\mcp-manager-cli.exe
 ```
 
 ## 发布到 GitHub

@@ -1,0 +1,364 @@
+from __future__ import annotations
+
+import contextlib
+import io
+import os
+import threading
+from pathlib import Path
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+
+from . import __version__
+from .adapters import AdapterError, remove_claude, remove_codex
+from .cli import install_for_clients, resolve_server, status_command
+from .doctor import print_doctor
+from .manifest import ServerSpec, load_manifest
+
+
+COLORS = {
+    "bg": "#101216",
+    "panel": "#171a20",
+    "panel_2": "#1f242c",
+    "card": "#20242d",
+    "card_hover": "#262b35",
+    "text": "#eef2f7",
+    "muted": "#99a3b3",
+    "faint": "#6b7280",
+    "line": "#303743",
+    "accent": "#4f8cff",
+    "accent_2": "#00c2a8",
+    "danger": "#ff6b6b",
+    "input": "#11141a",
+}
+
+
+class ScrollFrame(tk.Frame):
+    def __init__(self, parent: tk.Widget, **kwargs: object) -> None:
+        super().__init__(parent, **kwargs)
+        self.canvas = tk.Canvas(self, bg=COLORS["bg"], highlightthickness=0)
+        self.scrollbar = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
+        self.inner = tk.Frame(self.canvas, bg=COLORS["bg"])
+        self.window = self.canvas.create_window((0, 0), window=self.inner, anchor="nw")
+        self.canvas.configure(yscrollcommand=self.scrollbar.set)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.scrollbar.pack(side="right", fill="y")
+        self.inner.bind("<Configure>", self._on_frame_configure)
+        self.canvas.bind("<Configure>", self._on_canvas_configure)
+        self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
+
+    def _on_frame_configure(self, _event: tk.Event) -> None:
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+
+    def _on_canvas_configure(self, event: tk.Event) -> None:
+        self.canvas.itemconfigure(self.window, width=event.width)
+
+    def _on_mousewheel(self, event: tk.Event) -> None:
+        if self.winfo_ismapped():
+            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+
+class MCPManagerApp(tk.Tk):
+    def __init__(self) -> None:
+        super().__init__()
+        self.title(f"MCP Manager {__version__}")
+        self.geometry("1180x760")
+        self.minsize(980, 640)
+        self.configure(bg=COLORS["bg"])
+
+        self.servers = load_manifest()
+        self.selected: dict[str, tk.BooleanVar] = {}
+        self.placeholder_vars: dict[str, dict[str, tk.StringVar]] = {}
+        self.cards: dict[str, tk.Frame] = {}
+        self.busy = False
+
+        self.client_var = tk.StringVar(value="both")
+        self.scope_var = tk.StringVar(value="user")
+        self.project_dir_var = tk.StringVar(value=os.getcwd())
+        self.search_var = tk.StringVar()
+        self.search_var.trace_add("write", lambda *_: self.render_cards())
+
+        self._configure_styles()
+        self._build_layout()
+        self.render_cards()
+        self.log("MCP Manager is ready. Select servers, fill required values, then click Install.")
+
+    def _configure_styles(self) -> None:
+        style = ttk.Style(self)
+        style.theme_use("clam")
+        style.configure("TCombobox", fieldbackground=COLORS["input"], background=COLORS["input"], foreground=COLORS["text"])
+        style.configure("Vertical.TScrollbar", background=COLORS["panel_2"], troughcolor=COLORS["bg"], bordercolor=COLORS["bg"], arrowcolor=COLORS["muted"])
+
+    def _build_layout(self) -> None:
+        root = tk.Frame(self, bg=COLORS["bg"])
+        root.pack(fill="both", expand=True)
+
+        sidebar = tk.Frame(root, bg=COLORS["panel"], width=292)
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
+
+        tk.Label(sidebar, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=("Segoe UI", 22, "bold")).pack(anchor="w", padx=22, pady=(24, 2))
+        tk.Label(sidebar, text="Codex / Claude MCP control panel", fg=COLORS["muted"], bg=COLORS["panel"], font=("Segoe UI", 9)).pack(anchor="w", padx=24, pady=(0, 22))
+
+        self._section_label(sidebar, "Target client")
+        self._radio(sidebar, "Both", self.client_var, "both")
+        self._radio(sidebar, "Codex", self.client_var, "codex")
+        self._radio(sidebar, "Claude Code", self.client_var, "claude")
+
+        self._section_label(sidebar, "Claude scope")
+        scope_box = ttk.Combobox(sidebar, textvariable=self.scope_var, values=["user", "local", "project"], state="readonly")
+        scope_box.pack(fill="x", padx=22, pady=(0, 12))
+
+        self._section_label(sidebar, "Project directory")
+        project_row = tk.Frame(sidebar, bg=COLORS["panel"])
+        project_row.pack(fill="x", padx=22, pady=(0, 16))
+        self._entry(project_row, self.project_dir_var).pack(side="left", fill="x", expand=True)
+        self._button(project_row, "...", self.choose_project_dir, width=4).pack(side="left", padx=(8, 0))
+
+        self._section_label(sidebar, "Search")
+        self._entry(sidebar, self.search_var).pack(fill="x", padx=22, pady=(0, 18))
+
+        self._button(sidebar, "Install selected", self.install_selected, accent=True).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "Remove selected", self.remove_selected, danger=True).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "Check environment", self.run_doctor).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "Show configured MCP", self.show_status).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "Select essentials", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
+        self._button(sidebar, "Clear selection", self.clear_selection).pack(fill="x", padx=22, pady=(0, 10))
+
+        tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=("Segoe UI", 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
+
+        main = tk.Frame(root, bg=COLORS["bg"])
+        main.pack(side="left", fill="both", expand=True)
+
+        top = tk.Frame(main, bg=COLORS["bg"])
+        top.pack(fill="x", padx=24, pady=(22, 12))
+        tk.Label(top, text="MCP Library", fg=COLORS["text"], bg=COLORS["bg"], font=("Segoe UI", 20, "bold")).pack(side="left")
+        self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=("Segoe UI", 10))
+        self.count_label.pack(side="left", padx=14)
+
+        self.scroll = ScrollFrame(main, bg=COLORS["bg"])
+        self.scroll.pack(fill="both", expand=True, padx=24, pady=(0, 12))
+
+        log_panel = tk.Frame(main, bg=COLORS["panel"], height=150)
+        log_panel.pack(fill="x", padx=24, pady=(0, 20))
+        log_panel.pack_propagate(False)
+        tk.Label(log_panel, text="Activity", fg=COLORS["text"], bg=COLORS["panel"], font=("Segoe UI", 11, "bold")).pack(anchor="w", padx=14, pady=(10, 0))
+        self.log_text = tk.Text(log_panel, bg="#0c0e12", fg=COLORS["muted"], insertbackground=COLORS["text"], relief="flat", height=5, font=("Cascadia Mono", 9), wrap="word")
+        self.log_text.pack(fill="both", expand=True, padx=14, pady=10)
+
+    def _section_label(self, parent: tk.Widget, text: str) -> None:
+        tk.Label(parent, text=text.upper(), fg=COLORS["faint"], bg=COLORS["panel"], font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
+
+    def _radio(self, parent: tk.Widget, text: str, variable: tk.StringVar, value: str) -> None:
+        tk.Radiobutton(
+            parent,
+            text=text,
+            variable=variable,
+            value=value,
+            fg=COLORS["text"],
+            bg=COLORS["panel"],
+            selectcolor=COLORS["panel_2"],
+            activeforeground=COLORS["text"],
+            activebackground=COLORS["panel"],
+            font=("Segoe UI", 10),
+            anchor="w",
+        ).pack(fill="x", padx=22, pady=2)
+
+    def _entry(self, parent: tk.Widget, variable: tk.StringVar, show: str | None = None) -> tk.Entry:
+        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=("Segoe UI", 10))
+
+    def _button(self, parent: tk.Widget, text: str, command: object, accent: bool = False, danger: bool = False, width: int | None = None) -> tk.Button:
+        color = COLORS["accent"] if accent else COLORS["danger"] if danger else COLORS["panel_2"]
+        return tk.Button(
+            parent,
+            text=text,
+            command=command,
+            width=width or 0,
+            bg=color,
+            fg="white" if accent or danger else COLORS["text"],
+            activebackground=color,
+            activeforeground="white",
+            relief="flat",
+            font=("Segoe UI", 10, "bold" if accent else "normal"),
+            padx=10,
+            pady=8,
+            cursor="hand2",
+        )
+
+    def render_cards(self) -> None:
+        query = self.search_var.get().strip().lower()
+        for child in self.scroll.inner.winfo_children():
+            child.destroy()
+        shown = 0
+        for server in self.servers:
+            haystack = " ".join([server.id, server.name, server.description, " ".join(server.tags)]).lower()
+            if query and query not in haystack:
+                continue
+            self._server_card(server).pack(fill="x", pady=8)
+            shown += 1
+        self.count_label.config(text=f"{shown} shown / {len(self.servers)} total")
+
+    def _server_card(self, server: ServerSpec) -> tk.Frame:
+        card = tk.Frame(self.scroll.inner, bg=COLORS["card"], highlightthickness=1, highlightbackground=COLORS["line"])
+        card.columnconfigure(1, weight=1)
+        self.cards[server.id] = card
+        self.selected.setdefault(server.id, tk.BooleanVar(value=False))
+        self.placeholder_vars.setdefault(server.id, {})
+
+        check = tk.Checkbutton(
+            card,
+            variable=self.selected[server.id],
+            bg=COLORS["card"],
+            selectcolor=COLORS["panel_2"],
+            activebackground=COLORS["card"],
+        )
+        check.grid(row=0, column=0, rowspan=4, sticky="nw", padx=(12, 8), pady=16)
+
+        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=("Segoe UI", 13, "bold"))
+        title.grid(row=0, column=1, sticky="w", pady=(14, 0))
+        badge_text = f"{server.transport.upper()}  |  {' / '.join(server.tags)}"
+        tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=("Segoe UI", 8, "bold")).grid(row=0, column=2, sticky="e", padx=16, pady=(16, 0))
+        tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=("Segoe UI", 10), wraplength=700, justify="left").grid(row=1, column=1, columnspan=2, sticky="ew", pady=(4, 4), padx=(0, 16))
+
+        if server.notes:
+            tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=("Segoe UI", 9), wraplength=720, justify="left").grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 16))
+
+        placeholders = server.placeholders()
+        if placeholders:
+            fields = tk.Frame(card, bg=COLORS["card"])
+            fields.grid(row=3, column=1, columnspan=2, sticky="ew", pady=(8, 14), padx=(0, 16))
+            fields.columnconfigure(1, weight=1)
+            for idx, name in enumerate(placeholders):
+                self.placeholder_vars[server.id].setdefault(name, tk.StringVar(value=self._default_value(name)))
+                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=("Segoe UI", 8, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
+                show = "*" if "KEY" in name or "TOKEN" in name else None
+                self._entry(fields, self.placeholder_vars[server.id][name], show=show).grid(row=idx, column=1, sticky="ew", pady=3)
+        else:
+            tk.Frame(card, bg=COLORS["card"], height=12).grid(row=3, column=1, sticky="ew")
+        return card
+
+    def _default_value(self, name: str) -> str:
+        if os.environ.get(name):
+            return os.environ[name]
+        if name == "MCP_FS_ROOT":
+            return str(Path.home())
+        return ""
+
+    def choose_project_dir(self) -> None:
+        selected = filedialog.askdirectory(initialdir=self.project_dir_var.get() or os.getcwd())
+        if selected:
+            self.project_dir_var.set(selected)
+
+    def select_essentials(self) -> None:
+        essentials = {"memory", "filesystem", "context7", "playwright", "sequential-thinking"}
+        for server_id, var in self.selected.items():
+            var.set(server_id in essentials)
+
+    def clear_selection(self) -> None:
+        for var in self.selected.values():
+            var.set(False)
+
+    def selected_servers(self) -> list[ServerSpec]:
+        return [server for server in self.servers if self.selected.get(server.id) and self.selected[server.id].get()]
+
+    def collect_values(self, server: ServerSpec) -> dict[str, str]:
+        values: dict[str, str] = {}
+        for name in server.placeholders():
+            value = self.placeholder_vars.get(server.id, {}).get(name, tk.StringVar()).get().strip()
+            if not value:
+                raise ValueError(f"{server.name} requires {name}.")
+            values[name] = value
+        return values
+
+    def install_selected(self) -> None:
+        servers = self.selected_servers()
+        if not servers:
+            messagebox.showinfo("MCP Manager", "Select at least one MCP server.")
+            return
+
+        def task() -> int:
+            status = 0
+            for server in servers:
+                resolved = resolve_server(server, self.collect_values(server), interactive_mode=False)
+                status |= install_for_clients(
+                    resolved,
+                    self.client_var.get(),
+                    self.scope_var.get(),
+                    Path(self.project_dir_var.get()),
+                    use_cli=True,
+                    dry_run=False,
+                )
+            return status
+
+        self.run_task("Installing selected MCP servers...", task)
+
+    def remove_selected(self) -> None:
+        servers = self.selected_servers()
+        if not servers:
+            messagebox.showinfo("MCP Manager", "Select at least one MCP server.")
+            return
+        if not messagebox.askyesno("Remove MCP", "Remove selected MCP servers from the chosen client(s)?"):
+            return
+
+        def task() -> int:
+            status = 0
+            for server in servers:
+                if self.client_var.get() in ("codex", "both"):
+                    print(f"\nRemoving {server.id} from Codex...")
+                    status |= remove_codex(server.id, use_cli=True, dry_run=False)
+                if self.client_var.get() in ("claude", "both"):
+                    print(f"\nRemoving {server.id} from Claude Code ({self.scope_var.get()})...")
+                    status |= remove_claude(server.id, scope=self.scope_var.get(), project_dir=Path(self.project_dir_var.get()), use_cli=True, dry_run=False)
+            return status
+
+        self.run_task("Removing selected MCP servers...", task)
+
+    def run_doctor(self) -> None:
+        self.run_task("Checking environment...", lambda: print_doctor(fix=False, dry_run=False))
+
+    def show_status(self) -> None:
+        self.run_task("Reading configured MCP servers...", lambda: status_command(self.client_var.get(), dry_run=False))
+
+    def run_task(self, title: str, func: object) -> None:
+        if self.busy:
+            messagebox.showinfo("MCP Manager", "A task is already running.")
+            return
+        self.busy = True
+        self.log(title)
+
+        def worker() -> None:
+            buffer = io.StringIO()
+            code = 1
+            try:
+                with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(buffer):
+                    code = int(func())
+            except Exception as exc:  # noqa: BLE001 - show actionable GUI errors.
+                print(f"ERROR: {exc}", file=buffer)
+                code = 1
+            output = buffer.getvalue().strip()
+            self.after(0, lambda: self.finish_task(code, output))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def finish_task(self, code: int, output: str) -> None:
+        self.busy = False
+        if output:
+            self.log(output)
+        self.log("Done." if code == 0 else f"Finished with code {code}.")
+        if code != 0:
+            messagebox.showwarning("MCP Manager", "Task finished with errors. See Activity for details.")
+
+    def log(self, text: str) -> None:
+        self.log_text.configure(state="normal")
+        self.log_text.insert("end", text.rstrip() + "\n\n")
+        self.log_text.see("end")
+        self.log_text.configure(state="disabled")
+
+
+def run_app() -> int:
+    try:
+        app = MCPManagerApp()
+        app.mainloop()
+        return 0
+    except tk.TclError as exc:
+        print(f"Unable to start GUI: {exc}")
+        return 1

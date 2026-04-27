@@ -114,6 +114,114 @@
       "requires": ["node"],
       "tags": ["remote", "data"],
       "notes": "Set AIRTABLE_API_KEY to a personal access token."
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "description": "Web search tools powered by the Brave Search API.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      },
+      "requires": ["node"],
+      "tags": ["search", "official"],
+      "notes": "Set BRAVE_API_KEY from Brave Search API."
+    },
+    {
+      "id": "postgres",
+      "name": "Postgres",
+      "description": "Read-only PostgreSQL database exploration.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "${POSTGRES_CONNECTION_STRING}"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["database", "official"],
+      "notes": "Use a least-privilege connection string."
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "description": "Search and interact with Slack workspaces.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-slack"],
+      "env": {
+        "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}",
+        "SLACK_TEAM_ID": "${SLACK_TEAM_ID}"
+      },
+      "requires": ["node"],
+      "tags": ["team", "official"],
+      "notes": "Create a Slack app token and provide the workspace team id."
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "description": "GitLab projects, issues, merge requests, and repository workflows.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gitlab"],
+      "env": {
+        "GITLAB_PERSONAL_ACCESS_TOKEN": "${GITLAB_PERSONAL_ACCESS_TOKEN}"
+      },
+      "requires": ["node"],
+      "tags": ["code", "official"],
+      "notes": "Set GITLAB_PERSONAL_ACCESS_TOKEN to a scoped personal access token."
+    },
+    {
+      "id": "puppeteer",
+      "name": "Puppeteer",
+      "description": "Browser automation and page inspection through Puppeteer.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
+      "env": {},
+      "requires": ["node"],
+      "tags": ["browser", "official"]
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl",
+      "description": "Crawl, scrape, and extract web pages for agent workflows.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "firecrawl-mcp"],
+      "env": {
+        "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
+      },
+      "requires": ["node"],
+      "tags": ["web", "scraping"],
+      "notes": "Set FIRECRAWL_API_KEY from your Firecrawl account."
+    },
+    {
+      "id": "tavily",
+      "name": "Tavily",
+      "description": "AI-focused web search and research tools.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "tavily-mcp"],
+      "env": {
+        "TAVILY_API_KEY": "${TAVILY_API_KEY}"
+      },
+      "requires": ["node"],
+      "tags": ["search", "research"],
+      "notes": "Set TAVILY_API_KEY from your Tavily account."
+    },
+    {
+      "id": "magic",
+      "name": "21st.dev Magic",
+      "description": "Generate polished UI components through the 21st.dev Magic MCP server.",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@21st-dev/magic"],
+      "env": {
+        "TWENTY_FIRST_API_KEY": "${TWENTY_FIRST_API_KEY}"
+      },
+      "requires": ["node"],
+      "tags": ["frontend", "ui"],
+      "notes": "Set TWENTY_FIRST_API_KEY from 21st.dev."
     }
   ]
 }

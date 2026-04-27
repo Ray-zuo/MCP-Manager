@@ -23,14 +23,19 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Build exe
         run: |
-          python -m PyInstaller --name mcp-manager --onefile --console --collect-data mcp_installer mcp_installer_launcher.py
+          python -m PyInstaller --name mcp-manager --onefile --windowed --collect-data mcp_installer mcp_installer_launcher.py
+          python -m PyInstaller --name mcp-manager-cli --onefile --console --collect-data mcp_installer mcp_installer_launcher.py
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: mcp-manager-win-x64
-          path: dist/mcp-manager.exe
+          path: |
+            dist/mcp-manager.exe
+            dist/mcp-manager-cli.exe
       - name: Attach to GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/mcp-manager.exe
+          files: |
+            dist/mcp-manager.exe
+            dist/mcp-manager-cli.exe

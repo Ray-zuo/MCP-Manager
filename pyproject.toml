@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 authors = [{ name = "MCP Manager contributors" }]
-keywords = ["mcp", "codex", "claude", "windows", "automation"]
+keywords = ["mcp", "codex", "claude", "windows", "automation", "gui"]
 classifiers = [
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",

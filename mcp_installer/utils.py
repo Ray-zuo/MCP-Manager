@@ -53,7 +53,19 @@ def run_command(args: list[str], dry_run: bool = False, cwd: Path | None = None)
         print(f"[dry-run] {prefix}{printable}", flush=True)
         return 0
     print(f"$ {prefix}{printable}", flush=True)
-    completed = subprocess.run(args, check=False, cwd=str(cwd) if cwd else None)
+    completed = subprocess.run(
+        args,
+        check=False,
+        cwd=str(cwd) if cwd else None,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if completed.stdout:
+        print(completed.stdout.rstrip(), flush=True)
+    if completed.stderr:
+        print(completed.stderr.rstrip(), flush=True)
     return completed.returncode
 
 

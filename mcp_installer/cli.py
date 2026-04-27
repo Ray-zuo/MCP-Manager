@@ -54,7 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if not args.command:
-        return interactive()
+        from .ui import run_app
+
+        return run_app()
     try:
         if args.command == "list":
             print_servers(load_manifest())
