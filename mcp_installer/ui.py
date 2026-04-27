@@ -85,8 +85,8 @@ class MCPManagerApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(f"MCP Manager {__version__}")
-        self.geometry("1240x820")
-        self.minsize(1080, 720)
+        self.geometry("1280x840")
+        self.minsize(1120, 740)
         self.configure(bg=COLORS["bg"])
         self._apply_display_scaling()
 
@@ -124,7 +124,7 @@ class MCPManagerApp(tk.Tk):
         root = tk.Frame(self, bg=COLORS["bg"])
         root.pack(fill="both", expand=True)
 
-        sidebar = tk.Frame(root, bg=COLORS["panel"], width=310)
+        sidebar = tk.Frame(root, bg=COLORS["panel"], width=330)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
@@ -149,11 +149,11 @@ class MCPManagerApp(tk.Tk):
         self._section_label(sidebar, "搜索 MCP")
         self._entry(sidebar, self.search_var).pack(fill="x", padx=22, pady=(0, 18))
 
-        self._button(sidebar, "安装选中的 MCP", self.install_selected, accent=True).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "移除选中的 MCP", self.remove_selected, danger=True).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "检查运行环境", self.run_doctor).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "查看已配置 MCP", self.show_status).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "选择推荐基础套装", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
+        self._button(sidebar, "安装选中 MCP", self.install_selected, accent=True).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "移除选中 MCP", self.remove_selected, danger=True).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "检查环境", self.run_doctor).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "查看已配置", self.show_status).pack(fill="x", padx=22, pady=(0, 10))
+        self._button(sidebar, "推荐基础套装", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
         self._button(sidebar, "清空选择", self.clear_selection).pack(fill="x", padx=22, pady=(0, 10))
 
         tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=(FONT_UI, 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
@@ -196,7 +196,7 @@ class MCPManagerApp(tk.Tk):
         ).pack(fill="x", padx=22, pady=2)
 
     def _entry(self, parent: tk.Widget, variable: tk.StringVar, show: str | None = None) -> tk.Entry:
-        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=(FONT_UI, 10))
+        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=(FONT_UI, 10), width=1)
 
     def _button(self, parent: tk.Widget, text: str, command: object, accent: bool = False, danger: bool = False, width: int | None = None) -> tk.Button:
         color = COLORS["accent"] if accent else COLORS["danger"] if danger else COLORS["panel_2"]
@@ -231,7 +231,9 @@ class MCPManagerApp(tk.Tk):
 
     def _server_card(self, server: ServerSpec) -> tk.Frame:
         card = tk.Frame(self.scroll.inner, bg=COLORS["card"], highlightthickness=1, highlightbackground=COLORS["line"])
+        card.bind("<Configure>", lambda event, item=server: self._resize_card_text(item, event.width))
         card.columnconfigure(1, weight=1)
+        card.columnconfigure(2, minsize=230)
         self.cards[server.id] = card
         self.selected.setdefault(server.id, tk.BooleanVar(value=False))
         self.placeholder_vars.setdefault(server.id, {})
@@ -245,14 +247,21 @@ class MCPManagerApp(tk.Tk):
         )
         check.grid(row=0, column=0, rowspan=4, sticky="nw", padx=(12, 8), pady=16)
 
-        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=(FONT_UI, 14, "bold"))
+        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=(FONT_UI, 14, "bold"), anchor="w")
         title.grid(row=0, column=1, sticky="w", pady=(14, 0))
-        badge_text = f"推荐 {self._stars(server.recommendation)}  |  {server.transport.upper()}  |  {' / '.join(server.tags)}"
-        tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=(FONT_UI, 9, "bold")).grid(row=0, column=2, sticky="e", padx=18, pady=(16, 0))
-        tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=(FONT_UI, 10), wraplength=760, justify="left").grid(row=1, column=1, columnspan=2, sticky="ew", pady=(6, 4), padx=(0, 18))
+        badge_text = f"推荐 {self._stars(server.recommendation)}  |  {server.transport.upper()}"
+        badge = tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=(FONT_UI, 9, "bold"), anchor="e")
+        badge.grid(row=0, column=2, sticky="e", padx=18, pady=(16, 0))
+        tag_text = " / ".join(server.tags)
+        tags = tk.Label(card, text=tag_text, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 9), anchor="e")
+        tags.grid(row=1, column=2, sticky="ne", padx=18, pady=(6, 4))
+        description = tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=(FONT_UI, 10), wraplength=620, justify="left", anchor="w")
+        description.grid(row=1, column=1, sticky="ew", pady=(6, 4), padx=(0, 18))
 
+        note_label = None
         if server.notes:
-            tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 9), wraplength=780, justify="left").grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 18))
+            note_label = tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 9), wraplength=620, justify="left", anchor="w")
+            note_label.grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 18))
 
         placeholders = server.placeholders()
         if placeholders:
@@ -261,12 +270,22 @@ class MCPManagerApp(tk.Tk):
             fields.columnconfigure(1, weight=1)
             for idx, name in enumerate(placeholders):
                 self.placeholder_vars[server.id].setdefault(name, tk.StringVar(value=self._default_value(name)))
-                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 8, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
+                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 8, "bold"), width=28, anchor="w").grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
                 show = "*" if "KEY" in name or "TOKEN" in name else None
                 self._entry(fields, self.placeholder_vars[server.id][name], show=show).grid(row=idx, column=1, sticky="ew", pady=3)
         else:
             tk.Frame(card, bg=COLORS["card"], height=12).grid(row=3, column=1, sticky="ew")
+        card._text_labels = [description, note_label]  # type: ignore[attr-defined]
         return card
+
+    def _resize_card_text(self, server: ServerSpec, width: int) -> None:
+        card = self.cards.get(server.id)
+        if not card:
+            return
+        wrap = max(340, min(760, width - 430))
+        for label in getattr(card, "_text_labels", []):
+            if label:
+                label.configure(wraplength=wrap)
 
     def _stars(self, value: int) -> str:
         value = max(1, min(5, value))
