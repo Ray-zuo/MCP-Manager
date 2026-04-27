@@ -164,7 +164,7 @@ class MCPManagerApp(tk.Tk):
         self._button(sidebar, "移除选中 MCP", self.remove_selected, danger=True).pack(fill="x", padx=22, pady=(0, 10))
         self._button(sidebar, "检查环境", self.run_doctor).pack(fill="x", padx=22, pady=(0, 10))
         self._button(sidebar, "查看已配置", self.show_status).pack(fill="x", padx=22, pady=(0, 10))
-        self._button(sidebar, "推荐基础套装", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
+        self._button(sidebar, "推荐基础套餐", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
         self._button(sidebar, "清空选择", self.clear_selection).pack(fill="x", padx=22, pady=(0, 10))
 
         tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=(FONT_UI, 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
@@ -262,51 +262,58 @@ class MCPManagerApp(tk.Tk):
         self.count_label.config(text=f"显示 {shown} / 共 {len(self.servers)} 个")
 
     def _server_card(self, server: ServerSpec) -> tk.Frame:
-        card = tk.Frame(self.scroll.inner, bg=COLORS["card"], highlightthickness=1, highlightbackground=COLORS["line"])
+        self.selected.setdefault(server.id, tk.BooleanVar(value=False))
+        is_selected = self.selected[server.id].get()
+        card_bg = COLORS["card_hover"] if is_selected else COLORS["card"]
+        line_color = COLORS["accent"] if is_selected else COLORS["line"]
+        card = tk.Frame(self.scroll.inner, bg=card_bg, highlightthickness=1, highlightbackground=line_color)
         card.bind("<Configure>", lambda event, item=server: self._resize_card_text(item, event.width))
         card.columnconfigure(1, weight=1)
         card.columnconfigure(2, minsize=230)
         self.cards[server.id] = card
-        self.selected.setdefault(server.id, tk.BooleanVar(value=False))
         self.placeholder_vars.setdefault(server.id, {})
 
         check = tk.Checkbutton(
             card,
             variable=self.selected[server.id],
-            bg=COLORS["card"],
-            selectcolor=COLORS["panel_2"],
-            activebackground=COLORS["card"],
+            bg=card_bg,
+            fg=COLORS["accent_2"],
+            selectcolor=COLORS["accent"],
+            activebackground=card_bg,
+            activeforeground=COLORS["accent_2"],
+            highlightthickness=0,
+            command=self.render_cards,
         )
         check.grid(row=0, column=0, rowspan=4, sticky="nw", padx=(12, 8), pady=16)
 
-        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=(FONT_UI, 14, "bold"), anchor="w")
+        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=card_bg, font=(FONT_UI, 14, "bold"), anchor="w")
         title.grid(row=0, column=1, sticky="w", pady=(14, 0))
         badge_text = f"推荐 {self._stars(server.recommendation)}  |  {server.transport.upper()}"
-        badge = tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=(FONT_UI, 9, "bold"), anchor="e")
+        badge = tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=card_bg, font=(FONT_UI, 9, "bold"), anchor="e")
         badge.grid(row=0, column=2, sticky="e", padx=18, pady=(16, 0))
         tag_text = " / ".join(server.tags)
-        tags = tk.Label(card, text=tag_text, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 9), anchor="e")
+        tags = tk.Label(card, text=tag_text, fg=COLORS["faint"], bg=card_bg, font=(FONT_UI, 9), anchor="e")
         tags.grid(row=1, column=2, sticky="ne", padx=18, pady=(6, 4))
-        description = tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=(FONT_UI, 10), wraplength=620, justify="left", anchor="w")
+        description = tk.Label(card, text=server.description, fg=COLORS["muted"], bg=card_bg, font=(FONT_UI, 10), wraplength=620, justify="left", anchor="w")
         description.grid(row=1, column=1, sticky="ew", pady=(6, 4), padx=(0, 18))
 
         note_label = None
         if server.notes:
-            note_label = tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 9), wraplength=620, justify="left", anchor="w")
+            note_label = tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=card_bg, font=(FONT_UI, 9), wraplength=620, justify="left", anchor="w")
             note_label.grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 18))
 
         placeholders = server.placeholders()
         if placeholders:
-            fields = tk.Frame(card, bg=COLORS["card"])
+            fields = tk.Frame(card, bg=card_bg)
             fields.grid(row=3, column=1, columnspan=2, sticky="ew", pady=(8, 14), padx=(0, 16))
             fields.columnconfigure(1, weight=1)
             for idx, name in enumerate(placeholders):
                 self.placeholder_vars[server.id].setdefault(name, tk.StringVar(value=self._default_value(name)))
-                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 8, "bold"), width=28, anchor="w").grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
+                tk.Label(fields, text=name, fg=COLORS["faint"], bg=card_bg, font=(FONT_UI, 8, "bold"), width=28, anchor="w").grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
                 show = "*" if "KEY" in name or "TOKEN" in name else None
                 self._entry(fields, self.placeholder_vars[server.id][name], show=show).grid(row=idx, column=1, sticky="ew", pady=3)
         else:
-            tk.Frame(card, bg=COLORS["card"], height=12).grid(row=3, column=1, sticky="ew")
+            tk.Frame(card, bg=card_bg, height=12).grid(row=3, column=1, sticky="ew")
         card._text_labels = [description, note_label]  # type: ignore[attr-defined]
         return card
 
@@ -337,12 +344,21 @@ class MCPManagerApp(tk.Tk):
 
     def select_essentials(self) -> None:
         essentials = {"memory", "filesystem", "context7", "playwright", "chrome-devtools", "excel", "sequential-thinking"}
+        if self.search_var.get():
+            self.search_var.set("")
         for server_id, var in self.selected.items():
             var.set(server_id in essentials)
+        self.render_cards()
+        self.update_idletasks()
+        self.scroll.canvas.yview_moveto(0)
+        selected_names = [server.name for server in self.servers if server.id in essentials]
+        self.log("已选择推荐基础套餐：" + "、".join(selected_names))
 
     def clear_selection(self) -> None:
         for var in self.selected.values():
             var.set(False)
+        self.render_cards()
+        self.log("已清空选择。")
 
     def selected_servers(self) -> list[ServerSpec]:
         return [server for server in self.servers if self.selected.get(server.id) and self.selected[server.id].get()]
