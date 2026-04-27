@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import io
 import os
+import sys
 import threading
 from pathlib import Path
 import tkinter as tk
@@ -16,20 +18,42 @@ from .manifest import ServerSpec, load_manifest
 
 
 COLORS = {
-    "bg": "#101216",
-    "panel": "#171a20",
-    "panel_2": "#1f242c",
-    "card": "#20242d",
-    "card_hover": "#262b35",
+    "bg": "#0d1117",
+    "panel": "#111827",
+    "panel_2": "#1d2735",
+    "card": "#161f2d",
+    "card_hover": "#1d2939",
     "text": "#eef2f7",
-    "muted": "#99a3b3",
-    "faint": "#6b7280",
-    "line": "#303743",
-    "accent": "#4f8cff",
-    "accent_2": "#00c2a8",
+    "muted": "#aeb8c8",
+    "faint": "#7c8798",
+    "line": "#2c384a",
+    "accent": "#3b82f6",
+    "accent_2": "#2dd4bf",
     "danger": "#ff6b6b",
-    "input": "#11141a",
+    "input": "#0b1220",
 }
+
+FONT_UI = "Microsoft YaHei UI"
+FONT_MONO = "Cascadia Mono"
+
+
+def enable_high_dpi() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+        return
+    except Exception:
+        pass
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        return
+    except Exception:
+        pass
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()
+    except Exception:
+        pass
 
 
 class ScrollFrame(tk.Frame):
@@ -61,9 +85,10 @@ class MCPManagerApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(f"MCP Manager {__version__}")
-        self.geometry("1180x760")
-        self.minsize(980, 640)
+        self.geometry("1240x820")
+        self.minsize(1080, 720)
         self.configure(bg=COLORS["bg"])
+        self._apply_display_scaling()
 
         self.servers = load_manifest()
         self.selected: dict[str, tk.BooleanVar] = {}
@@ -82,22 +107,29 @@ class MCPManagerApp(tk.Tk):
         self.render_cards()
         self.log("MCP Manager 已就绪。请选择 MCP，填写必要参数，然后点击安装。")
 
+    def _apply_display_scaling(self) -> None:
+        try:
+            scaling = self.winfo_fpixels("1i") / 72.0
+            self.tk.call("tk", "scaling", max(1.0, scaling))
+        except tk.TclError:
+            pass
+
     def _configure_styles(self) -> None:
         style = ttk.Style(self)
         style.theme_use("clam")
-        style.configure("TCombobox", fieldbackground=COLORS["input"], background=COLORS["input"], foreground=COLORS["text"])
+        style.configure("TCombobox", fieldbackground=COLORS["input"], background=COLORS["input"], foreground=COLORS["text"], bordercolor=COLORS["line"], lightcolor=COLORS["line"], darkcolor=COLORS["line"])
         style.configure("Vertical.TScrollbar", background=COLORS["panel_2"], troughcolor=COLORS["bg"], bordercolor=COLORS["bg"], arrowcolor=COLORS["muted"])
 
     def _build_layout(self) -> None:
         root = tk.Frame(self, bg=COLORS["bg"])
         root.pack(fill="both", expand=True)
 
-        sidebar = tk.Frame(root, bg=COLORS["panel"], width=292)
+        sidebar = tk.Frame(root, bg=COLORS["panel"], width=310)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        tk.Label(sidebar, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 22, "bold")).pack(anchor="w", padx=22, pady=(24, 2))
-        tk.Label(sidebar, text="Codex / Claude MCP 管理面板", fg=COLORS["muted"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 9)).pack(anchor="w", padx=24, pady=(0, 22))
+        tk.Label(sidebar, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=(FONT_UI, 24, "bold")).pack(anchor="w", padx=24, pady=(26, 2))
+        tk.Label(sidebar, text="Codex / Claude MCP 管理面板", fg=COLORS["muted"], bg=COLORS["panel"], font=(FONT_UI, 10)).pack(anchor="w", padx=26, pady=(0, 22))
 
         self._section_label(sidebar, "目标客户端")
         self._radio(sidebar, "全部", self.client_var, "both")
@@ -124,15 +156,15 @@ class MCPManagerApp(tk.Tk):
         self._button(sidebar, "选择推荐基础套装", self.select_essentials).pack(fill="x", padx=22, pady=(12, 10))
         self._button(sidebar, "清空选择", self.clear_selection).pack(fill="x", padx=22, pady=(0, 10))
 
-        tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
+        tk.Label(sidebar, text=f"v{__version__}", fg=COLORS["faint"], bg=COLORS["panel"], font=(FONT_UI, 9)).pack(side="bottom", anchor="w", padx=24, pady=18)
 
         main = tk.Frame(root, bg=COLORS["bg"])
         main.pack(side="left", fill="both", expand=True)
 
         top = tk.Frame(main, bg=COLORS["bg"])
         top.pack(fill="x", padx=24, pady=(22, 12))
-        tk.Label(top, text="MCP 应用库", fg=COLORS["text"], bg=COLORS["bg"], font=("Microsoft YaHei UI", 20, "bold")).pack(side="left")
-        self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=("Microsoft YaHei UI", 10))
+        tk.Label(top, text="MCP 应用库", fg=COLORS["text"], bg=COLORS["bg"], font=(FONT_UI, 22, "bold")).pack(side="left")
+        self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=(FONT_UI, 10))
         self.count_label.pack(side="left", padx=14)
 
         self.scroll = ScrollFrame(main, bg=COLORS["bg"])
@@ -141,12 +173,12 @@ class MCPManagerApp(tk.Tk):
         log_panel = tk.Frame(main, bg=COLORS["panel"], height=150)
         log_panel.pack(fill="x", padx=24, pady=(0, 20))
         log_panel.pack_propagate(False)
-        tk.Label(log_panel, text="运行日志", fg=COLORS["text"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 11, "bold")).pack(anchor="w", padx=14, pady=(10, 0))
-        self.log_text = tk.Text(log_panel, bg="#0c0e12", fg=COLORS["muted"], insertbackground=COLORS["text"], relief="flat", height=5, font=("Cascadia Mono", 9), wrap="word")
+        tk.Label(log_panel, text="运行日志", fg=COLORS["text"], bg=COLORS["panel"], font=(FONT_UI, 11, "bold")).pack(anchor="w", padx=16, pady=(12, 0))
+        self.log_text = tk.Text(log_panel, bg="#090f1a", fg=COLORS["muted"], insertbackground=COLORS["text"], relief="flat", height=5, font=(FONT_MONO, 9), wrap="word")
         self.log_text.pack(fill="both", expand=True, padx=14, pady=10)
 
     def _section_label(self, parent: tk.Widget, text: str) -> None:
-        tk.Label(parent, text=text, fg=COLORS["faint"], bg=COLORS["panel"], font=("Microsoft YaHei UI", 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
+        tk.Label(parent, text=text, fg=COLORS["faint"], bg=COLORS["panel"], font=(FONT_UI, 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
 
     def _radio(self, parent: tk.Widget, text: str, variable: tk.StringVar, value: str) -> None:
         tk.Radiobutton(
@@ -159,12 +191,12 @@ class MCPManagerApp(tk.Tk):
             selectcolor=COLORS["panel_2"],
             activeforeground=COLORS["text"],
             activebackground=COLORS["panel"],
-            font=("Microsoft YaHei UI", 10),
+            font=(FONT_UI, 10),
             anchor="w",
         ).pack(fill="x", padx=22, pady=2)
 
     def _entry(self, parent: tk.Widget, variable: tk.StringVar, show: str | None = None) -> tk.Entry:
-        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=("Microsoft YaHei UI", 10))
+        return tk.Entry(parent, textvariable=variable, show=show or "", bg=COLORS["input"], fg=COLORS["text"], insertbackground=COLORS["text"], relief="flat", font=(FONT_UI, 10))
 
     def _button(self, parent: tk.Widget, text: str, command: object, accent: bool = False, danger: bool = False, width: int | None = None) -> tk.Button:
         color = COLORS["accent"] if accent else COLORS["danger"] if danger else COLORS["panel_2"]
@@ -178,7 +210,7 @@ class MCPManagerApp(tk.Tk):
             activebackground=color,
             activeforeground="white",
             relief="flat",
-            font=("Microsoft YaHei UI", 10, "bold" if accent else "normal"),
+            font=(FONT_UI, 10, "bold" if accent else "normal"),
             padx=10,
             pady=8,
             cursor="hand2",
@@ -213,14 +245,14 @@ class MCPManagerApp(tk.Tk):
         )
         check.grid(row=0, column=0, rowspan=4, sticky="nw", padx=(12, 8), pady=16)
 
-        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=("Microsoft YaHei UI", 13, "bold"))
+        title = tk.Label(card, text=server.name, fg=COLORS["text"], bg=COLORS["card"], font=(FONT_UI, 14, "bold"))
         title.grid(row=0, column=1, sticky="w", pady=(14, 0))
         badge_text = f"推荐 {self._stars(server.recommendation)}  |  {server.transport.upper()}  |  {' / '.join(server.tags)}"
-        tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=("Microsoft YaHei UI", 8, "bold")).grid(row=0, column=2, sticky="e", padx=16, pady=(16, 0))
-        tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=("Microsoft YaHei UI", 10), wraplength=700, justify="left").grid(row=1, column=1, columnspan=2, sticky="ew", pady=(4, 4), padx=(0, 16))
+        tk.Label(card, text=badge_text, fg=COLORS["accent_2"], bg=COLORS["card"], font=(FONT_UI, 9, "bold")).grid(row=0, column=2, sticky="e", padx=18, pady=(16, 0))
+        tk.Label(card, text=server.description, fg=COLORS["muted"], bg=COLORS["card"], font=(FONT_UI, 10), wraplength=760, justify="left").grid(row=1, column=1, columnspan=2, sticky="ew", pady=(6, 4), padx=(0, 18))
 
         if server.notes:
-            tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=("Microsoft YaHei UI", 9), wraplength=720, justify="left").grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 16))
+            tk.Label(card, text=server.notes, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 9), wraplength=780, justify="left").grid(row=2, column=1, columnspan=2, sticky="ew", padx=(0, 18))
 
         placeholders = server.placeholders()
         if placeholders:
@@ -229,7 +261,7 @@ class MCPManagerApp(tk.Tk):
             fields.columnconfigure(1, weight=1)
             for idx, name in enumerate(placeholders):
                 self.placeholder_vars[server.id].setdefault(name, tk.StringVar(value=self._default_value(name)))
-                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=("Microsoft YaHei UI", 8, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
+                tk.Label(fields, text=name, fg=COLORS["faint"], bg=COLORS["card"], font=(FONT_UI, 8, "bold")).grid(row=idx, column=0, sticky="w", pady=3, padx=(0, 10))
                 show = "*" if "KEY" in name or "TOKEN" in name else None
                 self._entry(fields, self.placeholder_vars[server.id][name], show=show).grid(row=idx, column=1, sticky="ew", pady=3)
         else:
@@ -360,6 +392,7 @@ class MCPManagerApp(tk.Tk):
 
 def run_app() -> int:
     try:
+        enable_high_dpi()
         app = MCPManagerApp()
         app.mainloop()
         return 0
