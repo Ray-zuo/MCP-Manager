@@ -85,8 +85,8 @@ class MCPManagerApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(f"MCP Manager {__version__}")
-        self.geometry("1280x840")
-        self.minsize(1120, 740)
+        self.geometry("1320x900")
+        self.minsize(1160, 800)
         self.configure(bg=COLORS["bg"])
         self._apply_display_scaling()
 
@@ -124,12 +124,23 @@ class MCPManagerApp(tk.Tk):
         root = tk.Frame(self, bg=COLORS["bg"])
         root.pack(fill="both", expand=True)
 
-        sidebar = tk.Frame(root, bg=COLORS["panel"], width=330)
+        sidebar = tk.Frame(root, bg=COLORS["panel"], width=350)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
 
-        tk.Label(sidebar, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=(FONT_UI, 24, "bold")).pack(anchor="w", padx=24, pady=(26, 2))
-        tk.Label(sidebar, text="Codex / Claude MCP 管理面板", fg=COLORS["muted"], bg=COLORS["panel"], font=(FONT_UI, 10)).pack(anchor="w", padx=26, pady=(0, 22))
+        brand = tk.Frame(sidebar, bg=COLORS["panel"], height=92)
+        brand.pack(fill="x", padx=24, pady=(24, 8))
+        brand.pack_propagate(False)
+        tk.Label(brand, text="MCP Manager", fg=COLORS["text"], bg=COLORS["panel"], font=(FONT_UI, 22, "bold"), anchor="w").pack(fill="x")
+        tk.Label(
+            brand,
+            text="Codex / Claude MCP\n管理面板",
+            fg=COLORS["muted"],
+            bg=COLORS["panel"],
+            font=(FONT_UI, 10),
+            justify="left",
+            anchor="w",
+        ).pack(fill="x", pady=(4, 0))
 
         self._section_label(sidebar, "目标客户端")
         self._radio(sidebar, "全部", self.client_var, "both")
@@ -160,22 +171,30 @@ class MCPManagerApp(tk.Tk):
 
         main = tk.Frame(root, bg=COLORS["bg"])
         main.pack(side="left", fill="both", expand=True)
+        main.columnconfigure(0, weight=1)
+        main.rowconfigure(1, weight=1)
+        main.rowconfigure(2, minsize=250)
 
         top = tk.Frame(main, bg=COLORS["bg"])
-        top.pack(fill="x", padx=24, pady=(22, 12))
+        top.grid(row=0, column=0, sticky="ew", padx=24, pady=(22, 12))
         tk.Label(top, text="MCP 应用库", fg=COLORS["text"], bg=COLORS["bg"], font=(FONT_UI, 22, "bold")).pack(side="left")
         self.count_label = tk.Label(top, text="", fg=COLORS["muted"], bg=COLORS["bg"], font=(FONT_UI, 10))
         self.count_label.pack(side="left", padx=14)
 
         self.scroll = ScrollFrame(main, bg=COLORS["bg"])
-        self.scroll.pack(fill="both", expand=True, padx=24, pady=(0, 12))
+        self.scroll.grid(row=1, column=0, sticky="nsew", padx=24, pady=(0, 10))
 
-        log_panel = tk.Frame(main, bg=COLORS["panel"], height=150)
-        log_panel.pack(fill="x", padx=24, pady=(0, 20))
+        log_panel = tk.Frame(main, bg=COLORS["panel"], height=240)
+        log_panel.grid(row=2, column=0, sticky="ew", padx=24, pady=(0, 20))
         log_panel.pack_propagate(False)
         tk.Label(log_panel, text="运行日志", fg=COLORS["text"], bg=COLORS["panel"], font=(FONT_UI, 11, "bold")).pack(anchor="w", padx=16, pady=(12, 0))
-        self.log_text = tk.Text(log_panel, bg="#090f1a", fg=COLORS["muted"], insertbackground=COLORS["text"], relief="flat", height=5, font=(FONT_MONO, 9), wrap="word")
-        self.log_text.pack(fill="both", expand=True, padx=14, pady=10)
+        log_body = tk.Frame(log_panel, bg="#090f1a")
+        log_body.pack(fill="both", expand=True, padx=14, pady=10)
+        self.log_text = tk.Text(log_body, bg="#090f1a", fg=COLORS["muted"], insertbackground=COLORS["text"], relief="flat", height=8, font=(FONT_MONO, 9), wrap="word", padx=10, pady=8)
+        self.log_scrollbar = ttk.Scrollbar(log_body, orient="vertical", command=self.log_text.yview)
+        self.log_text.configure(yscrollcommand=self.log_scrollbar.set)
+        self.log_text.pack(side="left", fill="both", expand=True)
+        self.log_scrollbar.pack(side="right", fill="y")
 
     def _section_label(self, parent: tk.Widget, text: str) -> None:
         tk.Label(parent, text=text, fg=COLORS["faint"], bg=COLORS["panel"], font=(FONT_UI, 8, "bold")).pack(anchor="w", padx=24, pady=(12, 8))
